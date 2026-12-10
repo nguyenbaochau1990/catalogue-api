@@ -1,0 +1,33 @@
+services:
+  app:
+    build: .
+    container_name: catalogue-app
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/catalogue
+      SPRING_DATASOURCE_USERNAME: catalogue
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-catalogue}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16
+    container_name: catalogue-postgres
+    environment:
+      POSTGRES_DB: catalogue
+      POSTGRES_USER: catalogue
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-catalogue}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U catalogue"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
